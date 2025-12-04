@@ -5,7 +5,7 @@
 
 #include <initial.h>
 #include <data.h>
-#include <solver-new.h>
+#include <solver.h>
 
 void PrintSep() {
     std::cerr << "-------------------\n\n";
