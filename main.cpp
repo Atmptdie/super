@@ -163,13 +163,30 @@ void RunTests() {
     // }
 }
 
-void RunTestsMPI() {
+void RunTestsMPIPlain() {
     int rank;
     MPI_Comm_rank(MPI_COMM_WORLD, &rank);
 
     const Triangle area{{3, 0}, {0, 2}, {-3, 0}};
     const Rectangle border{{-3, 0}, {3, 2}};
     SolverParams solver_params{1e-10};
+    {
+        constexpr int M = 400, N = 600;
+        NetParams net_params(area, border, Dimensions{M, N});
+
+        if (!rank) {
+            std::cerr << "Running tests for " << "M=" << M << ", N=" << N << "\n";
+            std::cerr << "Getting coefficients" << std::endl;
+        }
+        Coefs coefs(0, 0);
+
+        if (!rank) {
+            coefs.Init(GetCoefs(net_params));
+        }
+
+        MPISolver<PlainSolver> solver;
+        RunSingleTestMPI(solver, solver_params, net_params, coefs, rank);
+    }
     {
         constexpr int M = 800, N = 1200;
         NetParams net_params(area, border, Dimensions{M, N});
@@ -184,23 +201,73 @@ void RunTestsMPI() {
             coefs.Init(GetCoefs(net_params));
         }
 
-        MPISolver<OMPSolver> solver(4);
+        MPISolver<PlainSolver> solver;
         RunSingleTestMPI(solver, solver_params, net_params, coefs, rank);
     }
 }
 
-int main(int argc, char* argv[]) {
-    // #ifndef TESTMPI
-    // return 0;
-    // #endif
-    MPI_Init(&argc, &argv);
+void RunTestsMPIPlain() {
     int rank;
     MPI_Comm_rank(MPI_COMM_WORLD, &rank);
 
-    // if (!rank) {
-    //     RunTests();
-    // }
-    RunTestsMPI();
+    const Triangle area{{3, 0}, {0, 2}, {-3, 0}};
+    const Rectangle border{{-3, 0}, {3, 2}};
+    SolverParams solver_params{1e-10};
+    {
+        constexpr int M = 400, N = 600;
+        NetParams net_params(area, border, Dimensions{M, N});
+
+        if (!rank) {
+            std::cerr << "Running tests for " << "M=" << M << ", N=" << N << "\n";
+            std::cerr << "Getting coefficients" << std::endl;
+        }
+        Coefs coefs(0, 0);
+
+        if (!rank) {
+            coefs.Init(GetCoefs(net_params));
+        }
+
+        MPISolver<PlainSolver> solver;
+        RunSingleTestMPI(solver, solver_params, net_params, coefs, rank);
+    }
+    {
+        constexpr int M = 800, N = 1200;
+        NetParams net_params(area, border, Dimensions{M, N});
+
+        if (!rank) {
+            std::cerr << "Running tests for " << "M=" << M << ", N=" << N << "\n";
+            std::cerr << "Getting coefficients" << std::endl;
+        }
+        Coefs coefs(0, 0);
+
+        if (!rank) {
+            coefs.Init(GetCoefs(net_params));
+        }
+
+        for (int num_threads = 1; num_threads <= 8; num_threads <<= 1) {
+            MPISolver<OMPSolver> solver(num_threads);
+            RunSingleTestMPI(solver, solver_params, net_params, coefs, rank);
+            MPI_Barrier(MPI_COMM_WORLD);
+        }
+    }
+}
+
+int main(int argc, char* argv[]) {
+#ifndef TESTMPI
+    RunTests();
+
+    return 0;
+#endif
+
+    MPI_Init(&argc, &argv);
+
+#ifdef MPIPLAIN
+    RunTestsMPIPlain();
+#endif
+
+#ifdef MPIOMP
+    RunTestsMPIOMP();
+#endif
 
     MPI_Finalize();
     return 0;
