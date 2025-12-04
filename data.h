@@ -95,13 +95,15 @@ public:
     }
 
     MatrixImpl(const MatrixImpl& other)
-        : content_{other.content_}, size_{other.size_}, actual_size_{other.actual_size_} {
+        : content_{other.content_},
+          size_{other.size_.M, other.size_.N},
+          actual_size_{other.actual_size_.M, other.actual_size_.N} {
     }
 
     MatrixImpl(MatrixImpl&& other)
         : content_{std::move(other.content_)},
-          size_{other.size_},
-          actual_size_{other.actual_size_} {
+          size_{other.size_.M, other.size_.N},
+          actual_size_{other.actual_size_.M, other.actual_size_.N} {
     }
 
     MatrixImpl& operator=(const MatrixImpl& other) {
