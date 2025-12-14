@@ -47,7 +47,7 @@ public:
         static_assert(std::is_same<Solver, OMPSolver>::value == true,
                       "Use num_threads with multithread solver");
         MPI_Comm_rank(MPI_COMM_WORLD, &rank_);
-        omp_set_num_threads(num_threads);
+        // omp_set_num_threads(num_threads);
 
         std::cerr << "[rank=" << rank_ << "]max_threads is " << omp_get_max_threads() << "\n";
 
@@ -343,6 +343,10 @@ private:
     }
 
     Coefs SplitData(const Coefs& coefs, const NetParams& net_params) const {
+        // assumptions for valid data splitting
+        // assert(net_params.net_size.M / net_params.net_size.N < 2);
+        // assert(net_params.net_size.N / net_params.net_size.M < 2);
+
         const Dimensions& g_net = net_params.net_size;
         const int M = g_net.M;
         const int N = g_net.N;

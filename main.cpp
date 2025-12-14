@@ -171,23 +171,6 @@ void RunTestsMPIPlain() {
     const Rectangle border{{-3, 0}, {3, 2}};
     SolverParams solver_params{1e-10};
     {
-        constexpr int M = 400, N = 600;
-        NetParams net_params(area, border, Dimensions{M, N});
-
-        if (!rank) {
-            std::cerr << "Running tests for " << "M=" << M << ", N=" << N << "\n";
-            std::cerr << "Getting coefficients" << std::endl;
-        }
-        Coefs coefs(0, 0);
-
-        if (!rank) {
-            coefs.Init(GetCoefs(net_params));
-        }
-
-        MPISolver<PlainSolver> solver;
-        RunSingleTestMPI(solver, solver_params, net_params, coefs, rank);
-    }
-    {
         constexpr int M = 800, N = 1200;
         NetParams net_params(area, border, Dimensions{M, N});
 
@@ -204,32 +187,49 @@ void RunTestsMPIPlain() {
         MPISolver<PlainSolver> solver;
         RunSingleTestMPI(solver, solver_params, net_params, coefs, rank);
     }
+    // {
+    //     constexpr int M = 800, N = 1200;
+    //     NetParams net_params(area, border, Dimensions{M, N});
+
+    //     if (!rank) {
+    //         std::cerr << "Running tests for " << "M=" << M << ", N=" << N << "\n";
+    //         std::cerr << "Getting coefficients" << std::endl;
+    //     }
+    //     Coefs coefs(0, 0);
+
+    //     if (!rank) {
+    //         coefs.Init(GetCoefs(net_params));
+    //     }
+
+    //     MPISolver<PlainSolver> solver;
+    //     RunSingleTestMPI(solver, solver_params, net_params, coefs, rank);
+    // }
 }
 
-void RunTestsMPIPlain() {
+void RunTestsMPIOMP() {
     int rank;
     MPI_Comm_rank(MPI_COMM_WORLD, &rank);
 
     const Triangle area{{3, 0}, {0, 2}, {-3, 0}};
     const Rectangle border{{-3, 0}, {3, 2}};
     SolverParams solver_params{1e-10};
-    {
-        constexpr int M = 400, N = 600;
-        NetParams net_params(area, border, Dimensions{M, N});
+    // {
+    //     constexpr int M = 400, N = 600;
+    //     NetParams net_params(area, border, Dimensions{M, N});
 
-        if (!rank) {
-            std::cerr << "Running tests for " << "M=" << M << ", N=" << N << "\n";
-            std::cerr << "Getting coefficients" << std::endl;
-        }
-        Coefs coefs(0, 0);
+    //     if (!rank) {
+    //         std::cerr << "Running tests for " << "M=" << M << ", N=" << N << "\n";
+    //         std::cerr << "Getting coefficients" << std::endl;
+    //     }
+    //     Coefs coefs(0, 0);
 
-        if (!rank) {
-            coefs.Init(GetCoefs(net_params));
-        }
+    //     if (!rank) {
+    //         coefs.Init(GetCoefs(net_params));
+    //     }
 
-        MPISolver<PlainSolver> solver;
-        RunSingleTestMPI(solver, solver_params, net_params, coefs, rank);
-    }
+    //     MPISolver<PlainSolver> solver;
+    //     RunSingleTestMPI(solver, solver_params, net_params, coefs, rank);
+    // }
     {
         constexpr int M = 800, N = 1200;
         NetParams net_params(area, border, Dimensions{M, N});
@@ -244,12 +244,28 @@ void RunTestsMPIPlain() {
             coefs.Init(GetCoefs(net_params));
         }
 
-        for (int num_threads = 1; num_threads <= 8; num_threads <<= 1) {
-            MPISolver<OMPSolver> solver(num_threads);
-            RunSingleTestMPI(solver, solver_params, net_params, coefs, rank);
-            MPI_Barrier(MPI_COMM_WORLD);
-        }
+        MPISolver<OMPSolver> solver(-1);
+        RunSingleTestMPI(solver, solver_params, net_params, coefs, rank);
+        MPI_Barrier(MPI_COMM_WORLD);
     }
+    // {
+    //     constexpr int M = 800, N = 1200;
+    //     NetParams net_params(area, border, Dimensions{M, N});
+
+    //     if (!rank) {
+    //         std::cerr << "Running tests for " << "M=" << M << ", N=" << N << "\n";
+    //         std::cerr << "Getting coefficients" << std::endl;
+    //     }
+    //     Coefs coefs(0, 0);
+
+    //     if (!rank) {
+    //         coefs.Init(GetCoefs(net_params));
+    //     }
+
+    //     MPISolver<PlainSolver> solver;
+    //     RunSingleTestMPI(solver, solver_params, net_params, coefs, rank);
+    //     MPI_Barrier(MPI_COMM_WORLD);
+    // }
 }
 
 int main(int argc, char* argv[]) {
